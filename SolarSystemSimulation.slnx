@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="SolarSystemSimulation.vcxproj" />
+  <Project Path="SolarSystemSimulation.vcxproj" Id="e7eb93e3-ee60-43a7-be25-e4acbaeff73f" />
 </Solution>
