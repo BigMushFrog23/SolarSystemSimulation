@@ -1,5 +1,54 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <vector>
+#include <typeinfo>
+
+class Planet {
+    std::string m_name;
+    sf::CircleShape m_shape; // Renamed for clarity
+    float m_speed;
+    sf::Vector2f m_direction;
+
+public:
+    // Constructor for basic position and initialize direction
+    Planet(std::string name, float radius, float speed, sf::Vector2f pos)
+        : m_name(name), m_speed(speed), m_direction(1.f, 1.f)
+    {
+        m_shape.setRadius(radius);
+        m_shape.setPosition(pos);
+        m_shape.setFillColor(sf::Color::Cyan);
+    }
+
+    void update(float deltaTime, int winX, int winY) {
+        sf::Vector2f pos = m_shape.getPosition();
+        float r = m_shape.getRadius();
+        sf::FloatRect boundingBox = m_shape.getGlobalBounds();
+
+        float nextPositionX = pos.x + (r * 2);
+        float nextPositionY = pos.y + (r * 2);
+
+        // Bounce logic for each object
+
+        // We check the next position, and if our radius touches something with the type Planet, then we bounce.
+        // If we touch nothing, its fine.
+
+        if (nextPositionX)
+
+
+        if (nextPositionX >= winX || pos.x <= 0) m_direction.x *= -1;
+        if (nextPositionY >= winY || pos.y <= 0) m_direction.y *= -1;
+
+        // Movement for each object
+        float length = std::sqrt(m_direction.x * m_direction.x + m_direction.y * m_direction.y);
+        sf::Vector2f normalizedDir = m_direction / length;
+
+        m_shape.move(normalizedDir * m_speed * deltaTime);
+    }
+
+    void draw(sf::RenderWindow& window) {
+        window.draw(m_shape);
+    }
+};
 
 int main()
 {
@@ -10,8 +59,10 @@ int main()
 
     // Use sf::RenderWindow if using Graphics.hpp
     // otherwise just sf::Window
+    int windowSizeX = 800;
+    int windowSizeY = 800;
 
-    sf::RenderWindow window(sf::VideoMode({ 800, 800 }), "Title", sf::State::Windowed);
+    sf::RenderWindow window(sf::VideoMode({ (unsigned int)windowSizeX, (unsigned int)windowSizeY }), "Title", sf::State::Windowed);
 
     // window.setVerticalSyncEnabled(true); // call it once after creating the window, if the need to sync the framerate to the monitor is needed.
     // window.setFramerateLimit(144); // call it once after creating the window, if a specific framerate is needed
@@ -25,14 +76,12 @@ int main()
     // Delta time, the time since the last frame, to keep things at a consistent speed no matter the frame rate.
     sf::Clock clock;
 
-    // your speed should be in "pixels per second".
-    float speed = 400.f;
+    // Create Planets
 
-    // Create shapes
+    std::vector<Planet> Planets;
 
-    sf::CircleShape circle1(50.f);
-    circle1.setFillColor(sf::Color(150, 20, 250));
-    circle1.setPosition({ 400, 400 });
+    Planets.push_back(Planet("Earth", 50.f, 400.f,{ 200.f, 240.f }));
+    Planets.push_back(Planet("Mars", 30.f, 250.f, { 350.f, 600.f }));
 
     // Main loop
     while (window.isOpen())
@@ -43,9 +92,6 @@ int main()
 
         // Printing FPS to console
         std::cout << 1.0f / deltaTime << " FPS" << std::endl;
-
-        // Get shape positions
-        sf::Vector2f position = circle1.getPosition();
 
         // Check all the window's events that were triggered since the last iteration of the loop
         while (const std::optional event = window.pollEvent())
@@ -59,32 +105,22 @@ int main()
             }
         }
 
-        // We get direction ready, to do direction -> magnitude -> normalize.
-        sf::Vector2f direction(0.f, 0.f);
-
-        sf::Vector2f pos = circle1.getPosition();
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) direction.y -= 1.f;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)) direction.y += 1.f;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) direction.x -= 1.f;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) direction.x += 1.f;
-
-        // We normalize the vector to get a consistent vector distance of 1, instead of ~1.41 when going diagonal.
-        float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
-        if (length != 0)
+        for (auto& planet : Planets)
         {
-            direction /= length;
+            planet.update(deltaTime, windowSizeX, windowSizeY);
         }
-
-        sf::Vector2f velocity = direction * speed;
-        circle1.move(velocity * deltaTime);
 
         // clear the window with black color
         window.clear(sf::Color::Black);
 
-        // draw everything here...
-        // window.draw(...);
+        // draw everything here v
 
-        window.draw(circle1);
+        for (auto& planet : Planets)
+        {
+            planet.draw(window);
+        }
+
+        // draw everything here ^
 
         // end the current frame
         window.display();
