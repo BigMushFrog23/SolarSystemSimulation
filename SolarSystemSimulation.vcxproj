@@ -139,7 +139,13 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Planet.cpp" />
     <ClCompile Include="Source.cpp" />
+    <ClCompile Include="SpatialGrid.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="SpatialGrid.h" />
+    <ClInclude Include="Planet.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
